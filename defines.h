@@ -8,5 +8,6 @@
 
 #define botao1 47
 #define botao2 48
+#define botao3 45
 
 #define buzzer 35

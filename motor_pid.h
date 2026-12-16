@@ -13,11 +13,11 @@
 #define STBY 7
 
 // ==== Definição dos pinos dos motores ====
-#define PWM_A 4
+#define PWM_A 13
 #define IN1_A 6
-#define IN2_A 5
-#define ENC_A1 11
-#define ENC_A2 14
+#define IN2_A 12
+#define ENC_A1 14
+#define ENC_A2 11
 
 #define PWM_B 17
 #define IN1_B 15
@@ -114,10 +114,10 @@ class MotorPID {
       float controle = Kp * erro + Ki * erro_acumulado + Kd * delta;
       int pwm = constrain(map(abs(controle), 0, 100, 0, PWM_MAX), 0, PWM_MAX);
 
-      if (controle > 0) {
+      if (controle < 0) {
         digitalWrite(in1_pin, LOW);
         digitalWrite(in2_pin, HIGH);
-      } else if (controle < 0) {
+      } else if (controle > 0) {
         digitalWrite(in1_pin, HIGH);
         digitalWrite(in2_pin, LOW);
       } else {
@@ -127,14 +127,14 @@ class MotorPID {
 
       ledcWrite(pwm_pin, pwm);
 
-      // Serial.print("Motor ");
-      // Serial.print(nome);
-      // Serial.print(" | Setpoint: ");
-      // Serial.print(setpoint_rpm);
-      // Serial.print(" RPM | Medido: ");
-      // Serial.print(rpm);
-      // Serial.print(" RPM | PWM: ");
-      // Serial.println(pwm);
+       Serial.print("Motor ");
+       Serial.print(nome);
+       Serial.print(" | Setpoint: ");
+       Serial.print(setpoint_rpm);
+       Serial.print(" RPM | Medido: ");
+       Serial.print(rpm);
+       Serial.print(" RPM | PWM: ");
+       Serial.println(pwm);
     }
 };
 

@@ -2,9 +2,9 @@
 #include <Arduino.h>
 
 //Pinos dos sensores
-#define SENSOR_ESQ_PIN 18
-#define SENSOR_CEN_PIN 9
-#define SENSOR_DIR_PIN 8
+#define SENSOR_ESQ_PIN 8
+#define SENSOR_CEN_PIN 18
+#define SENSOR_DIR_PIN 9
 #define LED_SENSORES_PIN 10
 
 //Estado atual dos sensores

@@ -29,28 +29,28 @@ void loop() {
 
    // // // Aplica lógica de decisão nos motores
   if(esq == 1 && dir == 0 && cen == 0) {
-    setVelocidade("D", 10);
-    setVelocidade("E", -10);
+    setVelocidade("D", 5);
+    setVelocidade("E", -5);
   }
   if(esq == 1 && dir == 0 && cen == 1) {
-    setVelocidade("D", 15);
+    setVelocidade("D", 10);
     setVelocidade("E", 0);
   }
   if(esq == 0 && dir == 1 && cen == 0) {
-    setVelocidade("D", -10);
-    setVelocidade("E", 10);
+    setVelocidade("D", -5);
+    setVelocidade("E", 5);
   }
   if(esq == 0 && dir == 1 && cen == 1) {
     setVelocidade("D", 0);
-    setVelocidade("E", 15);
+    setVelocidade("E", 10);
   }
   if(esq == 0 && dir == 0 && cen == 1) {
-    setVelocidade("D", 15);
-    setVelocidade("E", 15);
+    setVelocidade("D", 10);
+    setVelocidade("E", 10);
   }
   if(esq == 1 && dir == 1 && cen == 1) {
-    setVelocidade("D", 15);
-    setVelocidade("E", 15);
+    setVelocidade("D", 10);
+    setVelocidade("E", 10);
   }
   if(esq == 0 && dir == 0 && cen == 0) {
     setVelocidade("D", 5);
