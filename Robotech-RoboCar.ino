@@ -1,70 +1,60 @@
+#include <Arduino.h>
+#define CUSTOM_SETTINGS
+#define INCLUDE_GAMEPAD_MODULE
+#include <DabbleESP32.h>
+
 #include "defines.h"
 #include "motor_pid.h"  //Motor A é Direita e Motor B Esquerda
-#include "sensoresIR.h" // Supondo que o nome do seu arquivo .h seja esse
 
-//readSensorEsq() / readSensorDir() / readSensorCen() == lê a linha (0 branco, 1 preto)
-//setVelocidade("DIREÇÃO", VELOCIDADE) == define a velocidade
+// Velocidades (mesma escala do seguidor de linha)
+const int VEL_RETA = 50;
+const int VEL_GIRO = 40;
+
+// Variável interna da biblioteca: indica se o celular está conectado
+extern bool isDeviceConnected;
+
+bool estavaConectado = false;
+bool comandoValido = false;   // só anda depois de receber dados nesta conexão
+
+void mover(int direita, int esquerda) {
+  setVelocidade("D", direita);
+  setVelocidade("E", esquerda);
+}
 
 void setup() {
   Serial.begin(115200);
-  pinMode(ledVermelho, OUTPUT);
-  pinMode(ledAmarelo, OUTPUT);
-  pinMode(ledVerde, OUTPUT);
-  pinMode(buzzer, OUTPUT);
+  pinMode(ledVerde, OUTPUT);   // aceso = celular conectado
   delay(100);
-  inicializarSensores();
-  delay(1000);
-  inicializarMotores(); 
+  inicializarMotores();
+  mover(0, 0);
+  Dabble.begin("Carrinho");    // nome que aparece no app
 }
 
 void loop() {
-   //Lê os três sensores
-   int esq = readSensorEsq();
-   int cen = readSensorCen();
-   int dir = readSensorDir();
+  if (esp32ble.available()) comandoValido = true;
+  Dabble.processInput();       // atualiza o estado dos botões
+  digitalWrite(ledVerde, isDeviceConnected);
 
-    digitalWrite(ledVermelho, dir);
-    digitalWrite(ledAmarelo, cen);
-    digitalWrite(ledVerde, esq);
+  // Sem conexão: para o carrinho (a biblioteca guarda o último botão)
+  if (!isDeviceConnected) {
+    mover(0, 0);
+    comandoValido = false;
+    if (estavaConectado) {
+      estavaConectado = false;
+      delay(500);
+      BLEDevice::startAdvertising();  // permite reconectar sem resetar
+    }
+    delay(10);
+    return;
+  }
+  estavaConectado = true;
 
-   // // // Aplica lógica de decisão nos motores
-  if(esq == 1 && dir == 0 && cen == 0) {
-    setVelocidade("D", 5);
-    setVelocidade("E", -5);
-  }
-  if(esq == 1 && dir == 0 && cen == 1) {
-    setVelocidade("D", 10);
-    setVelocidade("E", 0);
-  }
-  if(esq == 0 && dir == 1 && cen == 0) {
-    setVelocidade("D", -5);
-    setVelocidade("E", 5);
-  }
-  if(esq == 0 && dir == 1 && cen == 1) {
-    setVelocidade("D", 0);
-    setVelocidade("E", 10);
-  }
-  if(esq == 0 && dir == 0 && cen == 1) {
-    setVelocidade("D", 10);
-    setVelocidade("E", 10);
-  }
-  if(esq == 1 && dir == 1 && cen == 1) {
-    setVelocidade("D", 10);
-    setVelocidade("E", 10);
-  }
-  if(esq == 0 && dir == 0 && cen == 0) {
-    setVelocidade("D", 5);
-    setVelocidade("E", 5);
-  }
-  
- //else //{
-  // //   // Situação fora do previsto (ex: os dois sensores fora da linha)
-  //    setVelocidade("D", -40);
-  //    setVelocidade("E", -40);
-  //  }  
-  // // Monitor Serial
-  Serial.print("Esq: "); Serial.print(esq);
-  Serial.print(" | Cen: "); Serial.print(cen);
-  Serial.print(" | Dir: "); Serial.println(dir);
+  if      (!comandoValido)           mover(0, 0);
+  else if (GamePad.isUpPressed())    mover( VEL_RETA,  VEL_RETA);
+  else if (GamePad.isDownPressed())  mover(-VEL_RETA, -VEL_RETA);
+  else if (GamePad.isLeftPressed())  mover( VEL_GIRO, -VEL_GIRO);
+  else if (GamePad.isRightPressed()) mover(-VEL_GIRO,  VEL_GIRO);
+  else                               mover(0, 0);
 
+  delay(10);
 }

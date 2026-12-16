@@ -26,11 +26,11 @@
 #define ENC_B2 42
 
 // ==== Ganhos PID dos motores ====
-#define KP_A 1
+#define KP_A 0.8
 #define KI_A 0.6
 #define KD_A 0.0
 
-#define KP_B 1
+#define KP_B 0.8
 #define KI_B 0.6
 #define KD_B 0.0
 
